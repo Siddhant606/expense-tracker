@@ -15,3 +15,5 @@ class TransactionReadSerializer(serializers.ModelSerializer):
             "notes",
             "category",
         )
+
+        read_only_fields = fields
