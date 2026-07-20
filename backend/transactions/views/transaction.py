@@ -1,5 +1,5 @@
 from rest_framework import generics
-
+from common.pagination import StandardResultsSetPagination
 from common.responses import success_response
 from transactions.serializers import (
     TransactionCreateSerializer,
@@ -16,14 +16,17 @@ class TransactionListCreateView(generics.ListCreateAPIView):
     GET  -> List the authenticated user's transactions.
     POST -> Create a new transaction.
     """
-
+    pagination_class = StandardResultsSetPagination
     def get_serializer_class(self):
         if self.request.method == "POST":
             return TransactionCreateSerializer
         return TransactionReadSerializer
 
     def get_queryset(self):
-        return get_user_transactions(self.request.user)
+        return get_user_transactions(
+        user=self.request.user,
+        query_params=self.request.query_params,
+    )
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -43,9 +46,16 @@ class TransactionListCreateView(generics.ListCreateAPIView):
     def list(self, request, *args, **kwargs):
         queryset = self.get_queryset()
 
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+           serializer = self.get_serializer(page, many=True)
+
+           return self.get_paginated_response(serializer.data)
+
         serializer = self.get_serializer(queryset, many=True)
 
         return success_response(
-            data=serializer.data,
-            message="Transactions retrieved successfully.",
-        )
+        data=serializer.data,
+        message="Transactions retrieved successfully.",
+    )

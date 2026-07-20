@@ -8,6 +8,7 @@ class TransactionCreateSerializer(serializers.ModelSerializer):
         model = Transaction
 
         fields = (
+            "transaction_type",
             "amount",
             "transaction_date",
             "description",

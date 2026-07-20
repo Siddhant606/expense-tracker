@@ -13,6 +13,9 @@ class Category(models.TextChoices):
     SALARY = "SALARY", "Salary"
     OTHER = "OTHER", "Other"
 
+class TransactionType(models.TextChoices):
+    INCOME = "INCOME", "Income"
+    EXPENSE = "EXPENSE", "Expense"
 
 class Transaction(models.Model):
     user = models.ForeignKey(
@@ -20,6 +23,12 @@ class Transaction(models.Model):
         on_delete=models.CASCADE,
         related_name="transactions",
     )
+
+    transaction_type = models.CharField(
+    max_length=10,
+    choices=TransactionType.choices,
+    default=TransactionType.EXPENSE,
+)
 
     amount = models.DecimalField(
         max_digits=10,

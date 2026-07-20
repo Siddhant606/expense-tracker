@@ -3,7 +3,11 @@ from decimal import Decimal
 from django.urls import reverse
 from rest_framework import status
 
-from transactions.models import Category, Transaction
+from transactions.models import (
+    Category,
+    Transaction,
+    TransactionType,
+)
 from transactions.tests.base import AuthenticatedAPITestCase
 
 
