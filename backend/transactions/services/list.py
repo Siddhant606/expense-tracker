@@ -1,12 +1,5 @@
 from transactions.models import Transaction
-from transactions.services.filters import (
-    apply_category_filter,
-    apply_transaction_type_filter,
-    apply_date_range_filter,
-    apply_amount_range_filter,
-    apply_search_filter,
-    apply_ordering,
-)
+from transactions.services.filters import apply_all_filters
 
 def get_user_transactions(user, query_params=None):
     """
@@ -23,28 +16,7 @@ def get_user_transactions(user, query_params=None):
     if query_params is None:
         return queryset
 
-    queryset = apply_category_filter(
-        queryset,
-        query_params,
-    )
-
-    queryset = apply_transaction_type_filter(
-        queryset,
-        query_params,
-)
-    queryset = apply_date_range_filter(
-    queryset,
-    query_params,
-)
-    queryset = apply_amount_range_filter(
-    queryset,
-    query_params,
-)
-    queryset = apply_search_filter(
-    queryset,
-    query_params,
-)
-    queryset = apply_ordering(
+    queryset = apply_all_filters(
     queryset,
     query_params,
 )

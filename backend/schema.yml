@@ -1,0 +1,353 @@
+openapi: 3.0.3
+info:
+  title: Expense Tracker API
+  version: 1.0.0
+  description: A production-ready Expense Tracker REST API built with Django REST
+    Framework.
+paths:
+  /api/login/:
+    post:
+      operationId: login_create
+      tags:
+      - login
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/profile/:
+    get:
+      operationId: profile_retrieve
+      tags:
+      - profile
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/register/:
+    post:
+      operationId: register_create
+      tags:
+      - register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: ''
+  /api/v1/transactions/:
+    get:
+      operationId: v1_transactions_retrieve
+      description: Retrieve a paginated list of the authenticated user's transactions.
+      summary: List transactions
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionRead'
+          description: ''
+    post:
+      operationId: v1_transactions_create
+      description: Create a new transaction for the authenticated user.
+      summary: Create transaction
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionCreate'
+          description: ''
+  /api/v1/transactions/{id}/:
+    get:
+      operationId: v1_transactions_retrieve_2
+      description: |-
+        GET    -> Retrieve a transaction
+        PUT    -> Update a transaction
+        PATCH  -> Partially update a transaction
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionRead'
+          description: ''
+    put:
+      operationId: v1_transactions_update
+      description: |-
+        GET    -> Retrieve a transaction
+        PUT    -> Update a transaction
+        PATCH  -> Partially update a transaction
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionCreate'
+          description: ''
+    patch:
+      operationId: v1_transactions_partial_update
+      description: |-
+        GET    -> Retrieve a transaction
+        PUT    -> Update a transaction
+        PATCH  -> Partially update a transaction
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTransactionCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTransactionCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTransactionCreate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionCreate'
+          description: ''
+    delete:
+      operationId: v1_transactions_destroy
+      description: |-
+        GET    -> Retrieve a transaction
+        PUT    -> Update a transaction
+        PATCH  -> Partially update a transaction
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    CategoryEnum:
+      enum:
+      - FOOD
+      - TRANSPORT
+      - SHOPPING
+      - HEALTH
+      - ENTERTAINMENT
+      - EDUCATION
+      - BILLS
+      - SALARY
+      - OTHER
+      type: string
+      description: |-
+        * `FOOD` - Food
+        * `TRANSPORT` - Transport
+        * `SHOPPING` - Shopping
+        * `HEALTH` - Health
+        * `ENTERTAINMENT` - Entertainment
+        * `EDUCATION` - Education
+        * `BILLS` - Bills
+        * `SALARY` - Salary
+        * `OTHER` - Other
+    PatchedTransactionCreate:
+      type: object
+      properties:
+        transaction_type:
+          $ref: '#/components/schemas/TransactionTypeEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        transaction_date:
+          type: string
+          format: date
+        description:
+          type: string
+          maxLength: 255
+        notes:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+    Register:
+      type: object
+      properties:
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+      required:
+      - email
+      - password
+      - username
+    TransactionCreate:
+      type: object
+      properties:
+        transaction_type:
+          $ref: '#/components/schemas/TransactionTypeEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        transaction_date:
+          type: string
+          format: date
+        description:
+          type: string
+          maxLength: 255
+        notes:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+      required:
+      - amount
+      - description
+      - transaction_date
+    TransactionRead:
+      type: object
+      properties:
+        transaction_type:
+          allOf:
+          - $ref: '#/components/schemas/TransactionTypeEnum'
+          readOnly: true
+        id:
+          type: integer
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        transaction_date:
+          type: string
+          format: date
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          readOnly: true
+      required:
+      - amount
+      - category
+      - description
+      - id
+      - notes
+      - transaction_date
+      - transaction_type
+    TransactionTypeEnum:
+      enum:
+      - INCOME
+      - EXPENSE
+      type: string
+      description: |-
+        * `INCOME` - Income
+        * `EXPENSE` - Expense
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -84,3 +84,36 @@ def apply_ordering(queryset, query_params):
         queryset = queryset.order_by(ordering)
 
     return queryset
+
+def apply_all_filters(queryset, query_params):
+    queryset = apply_category_filter(
+        queryset,
+        query_params,
+    )
+
+    queryset = apply_transaction_type_filter(
+        queryset,
+        query_params,
+    )
+
+    queryset = apply_date_range_filter(
+        queryset,
+        query_params,
+    )
+
+    queryset = apply_amount_range_filter(
+        queryset,
+        query_params,
+    )
+
+    queryset = apply_search_filter(
+        queryset,
+        query_params,
+    )
+
+    queryset = apply_ordering(
+        queryset,
+        query_params,
+    )
+
+    return queryset

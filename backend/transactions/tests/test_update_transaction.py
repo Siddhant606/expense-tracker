@@ -67,11 +67,7 @@ class TransactionUpdateAPITest(AuthenticatedAPITestCase):
         )
 
     def test_user_cannot_update_another_users_transaction(self):
-        other_user = self.user.__class__.objects.create_user(
-            username="otheruser",
-            email="other@example.com",
-            password="StrongPassword123",
-        )
+        other_user = self.other_user
 
         other_transaction = Transaction.objects.create(
             user=other_user,

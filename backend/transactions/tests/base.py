@@ -18,6 +18,11 @@ class AuthenticatedAPITestCase(APITestCase):
             first_name="John",
             last_name="Doe",
         )
+        self.other_user = User.objects.create_user(
+    username="otheruser",
+    email="other@example.com",
+    password="password123",
+)
 
         refresh = RefreshToken.for_user(self.user)
 

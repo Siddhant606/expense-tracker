@@ -12,18 +12,20 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 
+from decouple import config
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-78&e9mjmtql@vts*^ln0u8t@xx3_k+96)4y3mwp6=0y6dzi(oc'
+SECRET_KEY = config("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config("DEBUG", cast=bool, default=False)
 
 ALLOWED_HOSTS = []
 
@@ -40,6 +42,7 @@ INSTALLED_APPS = [
 
     # Third-party
     "rest_framework",
+    "drf_spectacular",
 
     # Local Apps
     "accounts",
@@ -83,16 +86,15 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 DATABASES = {
     "default": {
-        "ENGINE": "mssql",
-        "NAME": "ExpenseTrackerDB",
-        "HOST": "localhost\\SQLEXPRESS",
+        "ENGINE": config("DB_ENGINE"),
+        "NAME": config("DB_NAME"),
+        "HOST": config("DB_HOST"),
+        "PORT": config("DB_PORT", default="1433"),
+        "USER": config("DB_USER", default=""),
+        "PASSWORD": config("DB_PASSWORD", default=""),
         "OPTIONS": {
-            "driver": "ODBC Driver 18 for SQL Server",
-            "extra_params": (
-                "Trusted_Connection=yes;"
-                "TrustServerCertificate=yes;"
-                "Encrypt=no;"
-            ),
+            "driver": config("DB_DRIVER"),
+            "extra_params": config("DB_EXTRA_PARAMS", default=""),
         },
     }
 }
@@ -141,6 +143,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 
     "EXCEPTION_HANDLER": "common.exceptions.custom_exception_handler",
 }
@@ -153,4 +156,13 @@ SIMPLE_JWT = {
     "BLACKLIST_AFTER_ROTATION": False,
 
     "UPDATE_LAST_LOGIN": True,
+}
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Expense Tracker API",
+    "DESCRIPTION": (
+        "A production-ready Expense Tracker REST API built "
+        "with Django REST Framework."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
 }
